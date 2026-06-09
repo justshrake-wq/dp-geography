@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DP Geography — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --parchment: #f5f0e8;
+  --parchment-100: #f8f0dc;
+  --parchment-200: #f0e0b8;
+  --forest-400: #5a8a2e;
+  --forest-600: #2d5016;
+  --forest-700: #1e3a0e;
+  --ocean-400: #3a6faa;
+  --ocean-500: #1e3a5f;
+  --earth-300: #c4a055;
+  --earth-400: #b08a2a;
+  --earth-500: #8b6914;
+  --stone-400: #7a7060;
+  --stone-500: #6a6050;
+}
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--parchment);
+  color: var(--stone-500);
+  min-height: 100vh;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cpath d='M200 10 Q250 60 300 10 Q350 60 390 10' stroke='%238b691420' stroke-width='1.5' fill='none'/%3E%3Cpath d='M200 30 Q250 80 300 30 Q350 80 390 30' stroke='%238b691415' stroke-width='1.5' fill='none'/%3E%3Cpath d='M200 50 Q250 100 300 50 Q350 100 390 50' stroke='%238b691410' stroke-width='1.5' fill='none'/%3E%3Cpath d='M10 100 Q60 150 110 100 Q160 150 210 100 Q260 150 310 100 Q360 150 390 100' stroke='%232d501610' stroke-width='1.5' fill='none'/%3E%3Cpath d='M10 140 Q60 190 110 140 Q160 190 210 140 Q260 190 310 140 Q360 190 390 140' stroke='%232d501608' stroke-width='1.5' fill='none'/%3E%3Cpath d='M10 200 Q80 240 150 200 Q220 240 290 200 Q360 240 390 200' stroke='%231e3a5f10' stroke-width='1.5' fill='none'/%3E%3Cpath d='M10 240 Q80 280 150 240 Q220 280 290 240 Q360 280 390 240' stroke='%231e3a5f08' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-size: 400px 400px;
+}
+h1,h2,h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--forest-700); }
+a { text-decoration: none; color: inherit; }
+
+/* NAV */
+nav.topbar {
+  background: var(--forest-600);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.logo { display: flex; align-items: center; gap: 8px; color: #f8f0dc; font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1.1rem; }
+.logo-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--earth-300); display: flex; align-items: center; justify-content: center; }
+.logo-dot svg { width: 12px; height: 12px; fill: none; stroke: var(--forest-600); stroke-width: 2; }
+.nav-links { display: flex; gap: 4px; }
+.nav-link { color: #f8f0dc; font-size: .8rem; font-weight: 500; padding: 6px 10px; border-radius: 6px; opacity: .85; transition: background .15s; }
+.nav-link:hover, .nav-link.active { background: rgba(255,255,255,.15); opacity: 1; }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #1e3a0e 0%, #2d5016 50%, #1e3a5f 100%);
+  padding: 80px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 Q45 20 55 30 Q45 40 30 55 Q15 40 5 30 Q15 20 30 5Z' stroke='white' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+  background-size: 60px 60px;
+  opacity: .07;
+}
+.hero-globe { width: 52px; height: 52px; background: var(--earth-300); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.hero h1 { color: white; font-size: 3.2rem; margin-bottom: 12px; position: relative; }
+.hero p { color: rgba(248,240,220,.75); font-size: 1rem; position: relative; }
+.hero p.sub { color: rgba(248,240,220,.5); font-size: .85rem; margin-top: 6px; }
+
+/* MAIN CONTENT */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* QUICK CARDS */
+.quick-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -32px; position: relative; z-index: 10; }
+.qcard { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.1); transition: transform .2s, box-shadow .2s; }
+.qcard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+.qcard-head { padding: 16px; display: flex; align-items: center; gap: 10px; }
+.qcard-head .icon { width: 28px; height: 28px; border-radius: 6px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.qcard-head span { color: white; font-family: 'Playfair Display', serif; font-weight: 600; font-size: 1rem; }
+.qcard-body { padding: 12px 16px 16px; font-size: .8rem; color: var(--stone-400); line-height: 1.5; }
+.bg-forest { background: var(--forest-600); }
+.bg-ocean { background: var(--ocean-500); }
+.bg-earth { background: var(--earth-500); }
+.bg-forest4 { background: var(--forest-400); }
+
+/* SECTIONS */
+.section { margin-top: 56px; }
+.section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+.section-header h2 { font-size: 1.6rem; }
+.see-all { font-size: .8rem; color: var(--ocean-400); font-weight: 500; }
+
+/* CONCEPTS */
+.concepts-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.concept-card { background: white; border-radius: 10px; overflow: hidden; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.07); transition: transform .2s; }
+.concept-card:hover { transform: translateY(-2px); }
+.concept-band { height: 6px; }
+.concept-label { padding: 12px 8px; font-size: .8rem; font-weight: 600; color: var(--forest-700); }
+
+/* HEADLINE + SIDEBAR */
+.news-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-top: 56px; }
+
+/* Headline card */
+.headline-card { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+.headline-head { background: var(--earth-500); padding: 12px 20px; display: flex; align-items: center; gap: 8px; }
+.headline-head span { color: white; font-family: 'Playfair Display', serif; font-weight: 600; }
+.headline-img { height: 200px; background: linear-gradient(135deg, #1e3a5f 0%, #2d5016 100%); position: relative; display: flex; align-items: flex-end; padding: 12px; }
+.headline-img-label { background: rgba(0,0,0,.4); color: rgba(255,255,255,.8); font-size: .7rem; padding: 3px 8px; border-radius: 20px; }
+.headline-img-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: .15; }
+.headline-img-placeholder svg { width: 80px; height: 80px; fill: none; stroke: white; stroke-width: 1; }
+.headline-body { padding: 20px; }
+.concept-tags { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.tag { font-size: .7rem; font-weight: 600; color: white; padding: 2px 8px; border-radius: 20px; }
+.headline-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 600; color: var(--forest-700); line-height: 1.4; margin-bottom: 8px; }
+.headline-desc { font-size: .82rem; color: var(--stone-400); line-height: 1.6; margin-bottom: 12px; }
+.headline-meta { display: flex; align-items: center; justify-content: space-between; }
+.headline-date { font-size: .75rem; color: #bbb; }
+.read-more { font-size: .75rem; color: var(--ocean-400); font-weight: 600; }
+.discussion { background: var(--parchment-100); border: 1px solid var(--parchment-200); border-radius: 10px; padding: 14px 16px; margin: 0 20px 20px; }
+.discussion .label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--forest-400); margin-bottom: 4px; }
+.discussion p { font-size: .82rem; color: var(--stone-500); font-style: italic; }
+
+/* Sidebar cards */
+.sidebar { display: flex; flex-direction: column; gap: 16px; }
+.side-card { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+.side-head { padding: 12px 16px; display: flex; align-items: center; gap: 8px; }
+.side-head span { color: white; font-family: 'Playfair Display', serif; font-weight: 600; font-size: .9rem; }
+.side-body { padding: 14px 16px; font-size: .82rem; color: var(--stone-400); line-height: 1.6; }
+.side-body ul { list-style: none; }
+.side-body li { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot-green { background: var(--forest-400); }
+.dot-gray { background: #ccc; }
+
+/* COURSE AT A GLANCE */
+.glance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+.glance-card { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+.glance-card h3 { font-size: 1rem; margin-bottom: 12px; }
+.glance-card ul { list-style: none; }
+.glance-card li { display: flex; align-items: flex-start; gap: 8px; font-size: .82rem; color: var(--stone-400); margin-bottom: 8px; line-height: 1.4; }
+.border-t-forest { border-top: 4px solid var(--forest-600); }
+.border-t-ocean { border-top: 4px solid var(--ocean-500); }
+.border-t-earth { border-top: 4px solid var(--earth-500); }
+
+/* FOOTER */
+footer { background: #1e3a0e; color: rgba(248,240,220,.7); margin-top: 80px; padding: 40px 24px 16px; }
+.footer-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-bottom: 24px; }
+.footer-logo { color: white; font-family: 'Playfair Display', serif; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.footer-desc { font-size: .78rem; line-height: 1.6; opacity: .7; }
+footer h4 { font-family: 'Inter', sans-serif; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: white; margin-bottom: 12px; }
+footer ul { list-style: none; }
+footer li { margin-bottom: 6px; font-size: .8rem; opacity: .6; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; text-align: center; font-size: .72rem; opacity: .4; max-width: 1100px; margin: 0 auto; }
+
+/* Live badge */
+.live-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 3px 10px; font-size: .7rem; color: rgba(255,255,255,.8); margin-top: 12px; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+
+@media (max-width: 900px) {
+  .quick-cards { grid-template-columns: repeat(2, 1fr); }
+  .concepts-grid { grid-template-columns: repeat(3, 1fr); }
+  .news-row { grid-template-columns: 1fr; }
+  .glance-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="topbar">
+  <div class="logo">
+    <div class="logo-dot">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18M12 3c-2 3-3 6-3 9s1 6 3 9"/></svg>
+    </div>
+    DP Geography
+  </div>
+  <div class="nav-links">
+    <a class="nav-link active" href="#">Home</a>
+    <a class="nav-link" href="#">Course</a>
+    <a class="nav-link" href="#">Concepts</a>
+    <a class="nav-link" href="#">Curriculum</a>
+    <a class="nav-link" href="#">Case Studies</a>
+    <a class="nav-link" href="#">IA Hub</a>
+    <a class="nav-link" href="#">Exam Prep</a>
+    <a class="nav-link" href="#">Resources</a>
+    <a class="nav-link" href="#">News</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-globe">🌍</div>
+  <h1>DP Geography</h1>
+  <p>IB Diploma Programme · Years 1 &amp; 2</p>
+  <p class="sub">Notes · Case Studies · IA Resources · Exam Prep · Current Events</p>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    Headlines updating live from The Guardian
+  </div>
+</div>
+
+<!-- QUICK CARDS -->
+<div class="container">
+  <div class="quick-cards">
+    <div class="qcard">
+      <div class="qcard-head bg-forest">
+        <div class="icon">📖</div>
+        <span>Current Unit</span>
+      </div>
+      <div class="qcard-body">Core Theme · Populations in Transition</div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-head bg-ocean">
+        <div class="icon">🔬</div>
+        <span>IA Hub</span>
+      </div>
+      <div class="qcard-body">Timeline, RQ help, data collection</div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-head bg-earth">
+        <div class="icon">🗺️</div>
+        <span>Case Studies</span>
+      </div>
+      <div class="qcard-body">Population · Climate · Urban · Development</div>
+    </div>
+    <div class="qcard">
+      <div class="qcard-head bg-forest4">
+        <div class="icon">📝</div>
+        <span>Exam Prep</span>
+      </div>
+      <div class="qcard-body">Papers 1–3 · Command terms · Exemplars</div>
+    </div>
+  </div>
+
+  <!-- GEOGRAPHIC CONCEPTS -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Geographic Concepts</h2>
+      <a class="see-all" href="#">All concepts →</a>
+    </div>
+    <div class="concepts-grid">
+      <div class="concept-card">
+        <div class="concept-band bg-forest" style="background:var(--forest-600)"></div>
+        <div class="concept-label">Place</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-band" style="background:var(--ocean-500)"></div>
+        <div class="concept-label">Process</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-band" style="background:var(--earth-500)"></div>
+        <div class="concept-label">Power</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-band" style="background:var(--forest-400)"></div>
+        <div class="concept-label">Possibility</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-band" style="background:var(--ocean-400)"></div>
+        <div class="concept-label">Scale</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-band" style="background:var(--earth-400)"></div>
+        <div class="concept-label" style="font-size:.72rem">Spatial Interaction</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADLINE + SIDEBAR -->
+  <div class="news-row">
+
+    <!-- HEADLINE OF THE WEEK -->
+    <div class="headline-card">
+      <div class="headline-head">
+        <span>📰</span>
+        <span>Headline of the Week</span>
+        <span style="margin-left:auto;font-size:.72rem;color:rgba(255,255,255,.6);font-family:Inter">All headlines →</span>
+      </div>
+      <!-- Simulated live article -->
+      <div class="headline-img">
+        <div class="headline-img-placeholder">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><path d="M50 10a40 40 0 0 1 0 80M10 50h80M50 10c-12 15-18 27-18 40s6 25 18 40"/></svg>
+        </div>
+        <span class="headline-img-label">Environment · The Guardian</span>
+      </div>
+      <div class="headline-body">
+        <div class="concept-tags">
+          <span class="tag" style="background:var(--ocean-500)">Process</span>
+          <span class="tag" style="background:var(--forest-600)">Place</span>
+          <span class="tag" style="background:var(--earth-500)">Power</span>
+        </div>
+        <div class="headline-title">Sea levels rising faster than predicted as Antarctic ice loss accelerates, scientists warn</div>
+        <div class="headline-desc">New research suggests coastal communities face greater flood risk than current models account for, with low-lying nations in the Pacific and Indian Ocean most vulnerable to permanent inundation by 2050.</div>
+        <div class="headline-meta">
+          <span class="headline-date">2h ago · The Guardian</span>
+          <span class="read-more">Read article ↗</span>
+        </div>
+      </div>
+      <div class="discussion">
+        <div class="label">Think like a geographer</div>
+        <p>Which geographic concept best explains this story?</p>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="side-card">
+        <div class="side-head" style="background:var(--ocean-500)">
+          <span>🎙 Podcast Library</span>
+        </div>
+        <div class="side-body">
+          <ul>
+            <li><div class="dot dot-green"></div> Venice — Urban Geography</li>
+            <li><div class="dot dot-gray"></div> Geographic Concepts series</li>
+            <li><div class="dot dot-gray"></div> Case study deep dives</li>
+          </ul>
+        </div>
+      </div>
+      <div class="side-card">
+        <div class="side-head" style="background:var(--forest-400)">
+          <span>💡 SDG Connections</span>
+        </div>
+        <div class="side-body">
+          Every unit connects to Sustainable Development Goals with discussion questions and TOK links.
+        </div>
+      </div>
+      <div class="side-card" style="border:2px solid var(--earth-300)">
+        <div class="side-head" style="background:linear-gradient(135deg, #1e3a5f, #2d5016)">
+          <span>📡 Live News Feed</span>
+        </div>
+        <div class="side-body">
+          <div class="live-badge" style="background:rgba(45,80,22,.1);border-color:rgba(45,80,22,.2);color:var(--forest-600);margin-bottom:8px;">
+            <div class="live-dot" style="background:#16a34a"></div>
+            Updating hourly
+          </div>
+          <p>The Guardian — Environment, Cities &amp; Global Development feeds. Stories auto-tagged to geographic concepts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COURSE AT A GLANCE -->
+  <div class="section">
+    <h2>Course at a Glance</h2>
+    <div class="glance-grid">
+      <div class="glance-card border-t-forest">
+        <h3>Core Theme</h3>
+        <ul>
+          <li><div class="dot" style="background:var(--forest-600)"></div>Populations in Transition</li>
+          <li><div class="dot" style="background:var(--forest-600)"></div>Freshwater — Drainage Basins</li>
+          <li><div class="dot" style="background:var(--forest-600)"></div>Oceans and Coastal Margins</li>
+          <li><div class="dot" style="background:var(--forest-600)"></div>Extreme Environments</li>
+        </ul>
+      </div>
+      <div class="glance-card border-t-ocean">
+        <h3>Optional Themes</h3>
+        <ul>
+          <li><div class="dot" style="background:var(--ocean-500)"></div>Hazards &amp; Disasters</li>
+          <li><div class="dot" style="background:var(--ocean-500)"></div>Leisure, Sport &amp; Tourism</li>
+          <li><div class="dot" style="background:var(--ocean-500)"></div>Food &amp; Health</li>
+          <li><div class="dot" style="background:var(--ocean-500)"></div>Urban Environments</li>
+        </ul>
+      </div>
+      <div class="glance-card border-t-earth">
+        <h3>HL Extension</h3>
+        <ul>
+          <li><div class="dot" style="background:var(--earth-500)"></div>Global Interactions</li>
+          <li><div class="dot" style="background:var(--earth-500)"></div>Measuring Development</li>
+          <li><div class="dot" style="background:var(--earth-500)"></div>Patterns in Resources</li>
+          <li><div class="dot" style="background:var(--earth-500)"></div>Geopolitics</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">🌍 DP Geography</div>
+      <div class="footer-desc">A complete IB DP Geography resource — built for students who want to understand the world, not just pass the exam.</div>
+    </div>
+    <div>
+      <h4>Course</h4>
+      <ul>
+        <li>Home</li>
+        <li>Course Overview</li>
+        <li>Geographic Concepts</li>
+        <li>Curriculum</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Resources</h4>
+      <ul>
+        <li>Case Studies</li>
+        <li>IA Hub</li>
+        <li>Exam Prep</li>
+        <li>Geography in the News</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 DP Geography · IB Diploma Programme</div>
+</footer>
+
+</body>
+</html>
